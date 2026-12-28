@@ -1,0 +1,33 @@
+# Otea con Docker.
+# Cópialo tal cual: no necesita ningún otro fichero. Después abre http://IP-DEL-EQUIPO:8321
+# Guía y ajustes: README.md
+name: otea
+
+services:
+  otea:
+    image: ghcr.io/jjstudio-dev/otea:latest
+    container_name: otea
+    restart: unless-stopped
+    ports:
+      - "${OTEA_PORT:-8321}:8000"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Madrid}"
+      DT_PASSWORD: "${OTEA_PASSWORD:-}"   # opcional (10 caracteres o más); vacía = la creas en la web la primera vez
+    volumes:
+      - otea_data:/data       # historial, copias diarias y caché del mapa
+      - otea_config:/config   # claves de proveedores (secrets/) y tus plugins (plugins/)
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:            # solo para el arranque: después Otea corre como PUID:PGID, sin privilegios
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+
+volumes:
+  otea_data:
+  otea_config:
